@@ -1,0 +1,47 @@
+# Image Restoration System Configuration
+
+# Model Settings
+model:
+  upscale_factor: 4  # 2 or 4
+  face_enhance: true
+  tile_size: 400  # For processing large images
+  tile_pad: 10
+
+# Real-ESRGAN Settings
+realesrgan:
+  model_name: "RealESRGAN_x4plus"  # or RealESRGAN_x2plus
+  denoise_strength: 0.5  # 0.0 - 1.0
+  
+# GFPGAN Settings
+gfpgan:
+  model_name: "GFPGANv1.4"
+  upscale: 2
+  bg_upsampler: "realesrgan"
+
+# Web App Settings
+app:
+  host: "0.0.0.0"
+  port: 7860
+  share: false
+  max_size: 4096  # Max image dimension
+
+# Data Settings
+data:
+  train_dir: "data/train"
+  val_dir: "data/val"
+  test_dir: "data/test"
+  batch_size: 4
+  num_workers: 4
+
+# Training Settings (for fine-tuning)
+training:
+  epochs: 100
+  learning_rate: 0.0002
+  save_interval: 10
+  log_interval: 100
+
+# Paths
+paths:
+  weights_dir: "weights"
+  output_dir: "outputs"
+  log_dir: "logs"
