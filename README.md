@@ -1,139 +1,134 @@
-# 🖼️ Hệ Thống Phục Hồi Và Làm Nét Ảnh Cũ Bằng AI
+# Old Photo Restoration & Enhancement System
 
-**Old Photo Restoration & Enhancement System using Deep Learning**
-
-> Đồ án môn **Thị Giác Máy Tính** — Tự động tô màu, tăng độ phân giải ×4, và phục hồi khuôn mặt cho ảnh lịch sử Việt Nam bằng 3 mô hình AI tiên tiến.
+**Automatic colorization, 4x super-resolution, and blind face restoration for historical Vietnamese war photographs using a 3-model deep learning pipeline.**
 
 ---
 
-## 📊 Kết Quả Đạt Được
+## Results
 
-| Metric | Giá Trị | Ngưỡng Tốt | Đánh Giá |
-|--------|---------|-------------|----------|
-| **PSNR** | **26,6 dB** | > 25 dB | ✅ Vượt ngưỡng |
-| **SSIM** | **0,872** | > 0,85 | ✅ Xuất sắc |
-| **LPIPS** | **0,282** | < 0,30 | ✅ Mắt người không phân biệt được |
+| Metric | Value | Threshold | Assessment |
+|--------|-------|-----------|------------|
+| **PSNR** | **26.6 dB** | > 25 dB | Passed |
+| **SSIM** | **0.872** | > 0.85 | Excellent |
+| **LPIPS** | **0.282** | < 0.30 | Perceptually indistinguishable from ground truth |
 
-> Fine-tuning trên ViCoW cải thiện **+3,1 dB PSNR**, **+0,132 SSIM**, **-0,138 LPIPS** so với mô hình generic.
+Fine-tuning on ViCoW improved **+3.1 dB PSNR**, **+0.132 SSIM**, and **-0.138 LPIPS** over the generic pre-trained model.
 
 ---
 
-## 🏗️ Kiến Trúc Pipeline
+## Pipeline Architecture
 
 ```
-Ảnh cũ (B&W, mờ, nhiễu)
-        │
-        ▼
-┌───────────────────────────┐
-│ 1. Zhang Colorization     │  ← Tô màu tự động (CIE LAB, 313-bin softmax)
-│    (ECCV 2016)            │
-└───────────┬───────────────┘
-            ▼
-┌───────────────────────────┐
-│ 2. Real-ESRGAN            │  ← Super-Resolution ×4 + Khử nhiễu
-│    (ICCVW 2021)           │     Fine-tuned trên ViCoW dataset
-│    RRDBNet 23 blocks      │     Tiling 400px cho GPU tiết kiệm
-└───────────┬───────────────┘
-            ▼
-┌───────────────────────────┐
-│ 3. GFPGAN v1.4            │  ← Phục hồi khuôn mặt
-│    (CVPR 2021)            │     StyleGAN2 Prior + CS-SFT fusion
-└───────────┬───────────────┘
-            ▼
-   Ảnh phục hồi (màu, nét, ×4)
+Old photo (B&W, blurry, noisy)
+        |
+        v
++---------------------------+
+| 1. Zhang Colorization     |  Automatic colorization (CIE LAB, 313-bin softmax)
+|    (ECCV 2016)            |
++-----------+---------------+
+            v
++---------------------------+
+| 2. Real-ESRGAN            |  4x Super-Resolution + Denoising
+|    (ICCVW 2021)           |  Fine-tuned on ViCoW dataset
+|    RRDBNet, 23 blocks     |  Spatial Tiling 400px
++-----------+---------------+
+            v
++---------------------------+
+| 3. GFPGAN v1.4            |  Blind Face Restoration
+|    (CVPR 2021)            |  StyleGAN2 Prior + CS-SFT fusion
++-----------+---------------+
+            v
+   Restored image (color, sharp, 4x)
 ```
 
 ---
 
-## ✨ Tính Năng Chính
+## Key Features
 
-- 🎨 **Tô màu tự động** — Zhang Colorization chuyển ảnh B&W thành màu tự nhiên
-- 🔍 **Tăng độ phân giải ×4** — Real-ESRGAN fine-tuned trên dataset ảnh chiến tranh VN
-- 👤 **Phục hồi khuôn mặt** — GFPGAN v1.4 tái tạo chi tiết mắt, mũi, miệng
-- 🌐 **Web Demo** — Giao diện Gradio trực quan, hỗ trợ before/after comparison
-- 📏 **Đánh giá định lượng** — PSNR, SSIM, LPIPS trên Kaggle T4×2 GPU
+- **Automatic Colorization** — Zhang Colorization converts B&W photos to natural color using CIE LAB space with 313-bin classification and Annealed-Mean decoding (T=0.38).
+- **4x Super-Resolution** — Real-ESRGAN with 23 RRDB blocks (no BatchNorm), fine-tuned on Vietnamese war photographs using High-Order Degradation modeling.
+- **Blind Face Restoration** — GFPGAN v1.4 restores facial details (eyes, nose, mouth) using pre-trained StyleGAN2 generative prior with CS-SFT feature fusion.
+- **Web Demo** — Gradio-based interface with before/after comparison and adjustable parameters.
+- **Quantitative Evaluation** — PSNR, SSIM, LPIPS metrics validated on Kaggle with dual T4 GPUs.
 
 ---
 
-## 🛠️ Công Nghệ Sử Dụng
+## Technologies
 
-| Thành phần | Công nghệ |
-|------------|-----------|
-| Framework | PyTorch ≥ 2.0 |
+| Component | Technology |
+|-----------|-----------|
+| Framework | PyTorch >= 2.0 |
 | Super-Resolution | Real-ESRGAN (BasicSR + RRDBNet) |
 | Face Restoration | GFPGAN v1.4 (StyleGAN2 Prior) |
 | Colorization | Zhang et al. (OpenCV DNN + Caffe) |
 | Evaluation | LPIPS, scikit-image (PSNR, SSIM) |
-| Web Interface | Gradio ≥ 4.0 |
-| Training Platform | Kaggle — Tesla T4 ×2 GPU |
-| Dataset | ViCoW — 1.896 cặp ảnh chiến tranh VN |
+| Web Interface | Gradio >= 4.0 |
+| Training Platform | Kaggle — Tesla T4 x2 GPU |
+| Dataset | ViCoW — 1,896 Vietnamese war photo pairs |
 
 ---
 
-## 📁 Cấu Trúc Dự Án
+## Project Structure
 
 ```
 DoAn_Computer-Vision/
-├── src/                          # Source code chính
+├── src/
 │   ├── models/
-│   │   ├── pipeline.py           # Pipeline tổng hợp 3 model
-│   │   ├── realesrgan_model.py   # Wrapper Real-ESRGAN
-│   │   ├── gfpgan_model.py       # Wrapper GFPGAN v1.4
+│   │   ├── pipeline.py           # Main 3-model pipeline
+│   │   ├── realesrgan_model.py   # Real-ESRGAN wrapper
+│   │   ├── gfpgan_model.py       # GFPGAN v1.4 wrapper
 │   │   └── colorizer.py          # Zhang Colorization wrapper
 │   ├── data/
 │   │   └── dataset.py            # Dataset & Degradation pipeline
-│   ├── utils/
-│   │   ├── metrics.py            # PSNR, SSIM, LPIPS evaluation
-│   │   └── image_utils.py        # Image processing utilities
-│   └── training/                 # Fine-tuning module
+│   └── utils/
+│       ├── metrics.py            # PSNR, SSIM, LPIPS evaluation
+│       └── image_utils.py        # Image processing utilities
 ├── app/
 │   └── web_app.py                # Gradio Web Demo
 ├── scripts/
-│   ├── download_weights.py       # Tải pre-trained weights
-│   ├── evaluate.py               # Đánh giá trên test set
-│   └── test_unblur.py            # Test pipeline
+│   └── download_weights.py       # Download pre-trained weights
 ├── notebooks/
-│   ├── Image_Restoration_Kaggle.ipynb   # Training & Evaluation notebook
+│   ├── Image_Restoration_Kaggle.ipynb   # Training & Evaluation
 │   └── Image_Restoration_Colab.ipynb    # Colab version
-├── Kaggle_AI_Restoration.ipynb   # Quick Kaggle demo notebook
-├── config.yaml                   # Cấu hình hệ thống
-├── requirements.txt              # Python dependencies
-├── run_demo.py                   # Entry point chạy web demo
+├── Kaggle_AI_Restoration.ipynb   # Quick Kaggle demo
+├── config.yaml
+├── requirements.txt
+├── run_demo.py                   # Entry point for web demo
 └── README.md
 ```
 
 ---
 
-## 🚀 Cài Đặt & Sử Dụng
+## Getting Started
 
-### 1. Clone repository
+### 1. Clone the repository
 ```bash
 git clone https://github.com/minhthang2405/DoAn_Computer-Vision.git
 cd DoAn_Computer-Vision
 ```
 
-### 2. Cài đặt dependencies
+### 2. Install dependencies
 ```bash
 pip install -r requirements.txt
 ```
 
-### 3. Tải pre-trained weights
+### 3. Download pre-trained weights
 ```bash
 python scripts/download_weights.py
 ```
 
-> Weights sẽ được tải vào thư mục `weights/`:
-> - `RealESRGAN_x4plus.pth` (64 MB)
-> - `GFPGANv1.4.pth` (349 MB) 
-> - `colorization/` — deploy.prototxt, v2.caffemodel, pts_in_hull.npy
+This downloads the following into `weights/`:
+- `RealESRGAN_x4plus.pth` (64 MB)
+- `GFPGANv1.4.pth` (349 MB)
+- `colorization/` — deploy.prototxt, v2.caffemodel, pts_in_hull.npy
 
-### 4. Chạy Web Demo
+### 4. Run the Web Demo
 ```bash
 python run_demo.py
 ```
-Mở trình duyệt tại: **http://localhost:7860**
+Open your browser at **http://localhost:7860**
 
-### 5. Sử dụng qua Code
+### 5. Use via Python API
 ```python
 from src.models.pipeline import ImageRestorationPipeline
 
@@ -149,67 +144,61 @@ result = pipeline.restore("path/to/old_photo.jpg")
 
 ---
 
-## 📈 Dataset ViCoW
+## Dataset: ViCoW
 
-**ViCoW** (Vietnam Colorization & War imagery) — trích xuất từ 4 phim tài liệu lịch sử VN.
+**ViCoW** (Vietnam Colorization & War imagery) — extracted from 4 Vietnamese historical war documentaries.
 
-| Tập | Số Ảnh | Tỉ Lệ | Mục Đích |
-|-----|--------|--------|----------|
-| Train | 1.205 | 63,6% | Fine-tune Real-ESRGAN |
-| Validation | 71 | 3,7% | Đánh giá sau mỗi epoch |
-| Test | 166 | 8,8% | Metrics cuối cùng |
-| Purged Gap | 454 | 23,9% | Chống temporal data leakage |
+| Split | Images | Ratio | Purpose |
+|-------|--------|-------|---------|
+| Train | 1,205 | 63.6% | Fine-tune Real-ESRGAN |
+| Validation | 71 | 3.7% | Per-epoch evaluation |
+| Test | 166 | 8.8% | Final metrics |
+| Purged Gap | 454 | 23.9% | Prevent temporal data leakage |
 
-**Chiến lược chống Data Leakage:** Chronological Split + 30-frame Purging Gap tại mỗi biên phân chia (~1,25s video @ 24fps) → zero temporal cross-contamination.
+**Anti-leakage strategy:** Chronological Split with 30-frame Purging Gap at each boundary (~1.25s at 24fps), ensuring zero temporal cross-contamination between splits.
 
-> Dataset link: [ViCoW trên Kaggle](https://www.kaggle.com/datasets/rhythmgc/vietnamfilmframe)
-
----
-
-## 🏋️ Kết Quả Training
-
-| Epoch | Train Loss | Val PSNR (dB) | Trạng Thái |
-|-------|-----------|---------------|------------|
-| 1 | 0,0697 | 28,70 | Checkpoint #1 |
-| 3 | 0,0596 | 28,97 | Checkpoint #3 |
-| 6 | 0,0556 | 29,02 | Checkpoint #4 |
-| **9** | **0,0523** | **29,02** | **🏆 BEST** |
-| 10 | 0,0529 | 29,02 | — |
-
-- Môi trường: Kaggle Tesla T4 ×2 GPU (16 GB VRAM each)
-- Thời gian fine-tuning: ~14 phút / 10 epochs
-- Tốc độ inference: **0,38 s/ảnh** (với Spatial Tiling 400px)
+Dataset: [ViCoW on Kaggle](https://www.kaggle.com/datasets/rhythmgc/vietnamfilmframe)
 
 ---
 
-## 🔬 So Sánh Với Các Phương Pháp Khác
+## Training Results
 
-| Phương Pháp | PSNR (dB) | SSIM | LPIPS |
-|-------------|-----------|------|-------|
-| Bicubic Interpolation | 19,2 | 0,63 | — |
-| SRCNN (2014) | 22,1 | 0,70 | — |
-| Real-ESRGAN Generic | 23,5 | 0,74 | ~0,42 |
-| **Ours (Fine-tuned)** | **26,6** | **0,872** | **0,282** |
-| SOTA (DIV2K, điều kiện lý tưởng) | 28,5 | 0,85 | ~0,18 |
+| Epoch | Train Loss | Val PSNR (dB) | Status |
+|-------|-----------|---------------|--------|
+| 1 | 0.0697 | 28.70 | Checkpoint #1 |
+| 3 | 0.0596 | 28.97 | Checkpoint #3 |
+| 6 | 0.0556 | 29.02 | Checkpoint #4 |
+| **9** | **0.0523** | **29.02** | **Best** |
+| 10 | 0.0529 | 29.02 | — |
+
+- Platform: Kaggle Tesla T4 x2 GPU (16 GB VRAM each)
+- Fine-tuning time: ~14 minutes for 10 epochs
+- Inference speed: **0.38 s/image** with Spatial Tiling 400px
+- Precision: FP16/FP32 dynamic switching
 
 ---
 
-## 📚 Tài Liệu Tham Khảo
+## Comparison with Other Methods
+
+| Method | PSNR (dB) | SSIM | LPIPS |
+|--------|-----------|------|-------|
+| Bicubic Interpolation | 19.2 | 0.63 | — |
+| SRCNN (2014) | 22.1 | 0.70 | — |
+| Real-ESRGAN Generic (no fine-tune) | 23.5 | 0.74 | ~0.42 |
+| **Ours (Fine-tuned on ViCoW)** | **26.6** | **0.872** | **0.282** |
+| SOTA (DIV2K, ideal conditions) | 28.5 | 0.85 | ~0.18 |
+
+---
+
+## References
 
 1. Zhang, R. et al. (2016). *Colorful Image Colorization.* ECCV 2016. [arXiv:1603.08511](https://arxiv.org/abs/1603.08511)
 2. Wang, X. et al. (2021). *Real-ESRGAN: Training Real-World Blind Super-Resolution with Pure Synthetic Data.* ICCVW 2021. [arXiv:2107.10833](https://arxiv.org/abs/2107.10833)
-3. Wang, X. et al. (2021). *Towards Real-World Blind Face Restoration with Generative Facial Prior (GFPGAN).* CVPR 2021. [arXiv:2101.04061](https://arxiv.org/abs/2101.04061)
-4. Zhang, R. et al. (2018). *The Unreasonable Effectiveness of Deep Features as a Perceptual Metric (LPIPS).* CVPR 2018. [arXiv:1801.03924](https://arxiv.org/abs/1801.03924)
+3. Wang, X. et al. (2021). *Towards Real-World Blind Face Restoration with Generative Facial Prior.* CVPR 2021. [arXiv:2101.04061](https://arxiv.org/abs/2101.04061)
+4. Zhang, R. et al. (2018). *The Unreasonable Effectiveness of Deep Features as a Perceptual Metric.* CVPR 2018. [arXiv:1801.03924](https://arxiv.org/abs/1801.03924)
 
 ---
 
-## 👥 Nhóm Thực Hiện
-
-- Đồ án môn **Thị Giác Máy Tính** (Computer Vision)
-- Thời gian: Tháng 01 – 04/2026
-
----
-
-## 📝 License
+## License
 
 MIT License
